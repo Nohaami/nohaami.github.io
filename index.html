@@ -354,7 +354,21 @@ section{display:grid;gap:28px}
 .project-carousel .carousel-count{font:12px var(--f-mono);color:var(--muted)}
 @media(hover:hover){.card .project-art img{transition:opacity .35s ease,transform .6s ease}}
 </style>
-<style>.project-group-label{grid-column:1/-1;padding:18px 2px 4px;border-bottom:1px solid var(--line);font:11px var(--f-mono);letter-spacing:.14em;color:var(--live)}.project-group-label[hidden]{display:none!important}</style></head>
+<style>.project-group-label{grid-column:1/-1;padding:18px 2px 4px;border-bottom:1px solid var(--line);font:11px var(--f-mono);letter-spacing:.14em;color:var(--live)}.project-group-label[hidden]{display:none!important}
+/* Hard reset for project-card artwork: preserve full card image dimensions. */
+#grid .card{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:310px!important}
+#grid .card.w2{min-height:380px!important}
+#grid .card>.project-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;display:block!important;overflow:hidden!important;z-index:0!important}
+#grid .card>.project-art>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover!important;display:block!important;z-index:0!important}
+#grid .card>.project-art>.project-hover-gallery{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:2!important;overflow:hidden!important}
+#grid .card>.project-art>.project-hover-gallery>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover!important;display:block!important;z-index:1!important}
+#grid .card>.project-art>.project-hover-gallery>img.is-current{opacity:1!important}
+#grid .card>.project-art>.project-hover-gallery>img:not(.is-current){opacity:0!important}
+#grid .card::after{z-index:1!important;pointer-events:none}
+#grid .card>.in{position:relative!important;z-index:3!important;align-self:end!important}
+#grid .card>.go{z-index:4!important}
+#grid .card>.project-art>.hover-gallery-indicator{z-index:5!important;position:absolute!important}
+</style></head>
 <body>
 <div class="wrap">
 <div style="display:grid">
@@ -449,5 +463,5 @@ function show(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-sele
 tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t);});t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();show(n);n.focus();}});});
 })();
 </script>
-<script src="script.js?v=hover-fix-20261228"></script>
+<script src="script.js?v=hover-fix-20261228b"></script>
 </body></html>
