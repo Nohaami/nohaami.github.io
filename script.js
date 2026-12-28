@@ -31,3 +31,64 @@ document.querySelectorAll('.school-gallery').forEach(gallery=>{
   controls.querySelector('button:last-child').addEventListener('click',()=>show(current+1));
   show(0);
 });
+
+
+// Project-card hover previews: after a short hover, cycle through the images
+// already displayed in that project's detail gallery. Leaving the card resets it.
+document.querySelectorAll('.grid .card[href^="#"]').forEach(card=>{
+  const target=card.getAttribute('href').slice(1);
+  const detail=document.getElementById(target);
+  const art=card.querySelector('.project-art');
+  if(!detail||!art)return;
+  const sources=[...detail.querySelectorAll('.school-gallery img')]
+    .map(img=>img.getAttribute('src')).filter(Boolean);
+  if(sources.length<2)return;
+  const gallery=document.createElement('div');
+  gallery.className='project-hover-gallery';
+  gallery.setAttribute('aria-hidden','true');
+  sources.forEach((src,index)=>{
+    const img=document.createElement('img');
+    img.src=src;
+    img.alt='';
+    img.loading='lazy';
+    if(index===0)img.classList.add('is-current');
+    gallery.appendChild(img);
+  });
+  art.appendChild(gallery);
+  const indicator=document.createElement('span');
+  indicator.className='hover-gallery-indicator';
+  indicator.textContent='01 / '+String(sources.length).padStart(2,'0');
+  art.appendChild(indicator);
+  const images=[...gallery.querySelectorAll('img')];
+  let current=0,startTimer=null,cycleTimer=null;
+  const show=index=>{
+    current=(index+images.length)%images.length;
+    images.forEach((img,i)=>img.classList.toggle('is-current',i===current));
+    indicator.textContent=String(current+1).padStart(2,'0')+' / '+String(images.length).padStart(2,'0');
+  };
+  const stop=()=>{
+    window.clearTimeout(startTimer);
+    window.clearInterval(cycleTimer);
+    startTimer=cycleTimer=null;
+    card.classList.remove('is-previewing');
+    show(0);
+  };
+  card.addEventListener('mouseenter',()=>{
+    window.clearTimeout(startTimer);
+    startTimer=window.setTimeout(()=>{
+      card.classList.add('is-previewing');
+      show(1);
+      cycleTimer=window.setInterval(()=>show(current+1),1450);
+    },850);
+  });
+  card.addEventListener('mouseleave',stop);
+  card.addEventListener('focus',()=>{
+    if(startTimer||cycleTimer)return;
+    startTimer=window.setTimeout(()=>{
+      card.classList.add('is-previewing');
+      show(1);
+      cycleTimer=window.setInterval(()=>show(current+1),1450);
+    },850);
+  });
+  card.addEventListener('blur',stop);
+});
