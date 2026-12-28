@@ -22,51 +22,45 @@ if('IntersectionObserver' in window){
   });
 }
 
-// Open the matching detail section when any project card is activated.
-document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
+// Delegate card activation so every project card opens its matching detail panel.
+document.querySelector('#grid')?.addEventListener('click',event=>{
+  const card=event.target.closest('a.card[href^="#"]');
+  if(!card) return;
   const targetId=card.getAttribute('href').slice(1);
   const detail=document.getElementById(targetId);
   if(!detail || !detail.classList.contains('school-detail')) return;
-
-  const openProject=event=>{
-    if(event) event.preventDefault();
-    document.querySelectorAll('.school-detail.is-open').forEach(item=>{
-      item.classList.remove('is-open');
-      item.setAttribute('aria-hidden','true');
-    });
-    detail.classList.add('is-open');
-    detail.setAttribute('aria-hidden','false');
-    history.replaceState(null,'','#'+targetId);
-    requestAnimationFrame(()=>detail.scrollIntoView({behavior:'smooth',block:'start'}));
-  };
-  card.addEventListener('click',openProject);
+  event.preventDefault();
+  document.querySelectorAll('section[aria-labelledby="projects"] > .school-detail.is-open').forEach(item=>{
+    item.classList.remove('is-open');
+    item.setAttribute('aria-hidden','true');
+  });
+  detail.classList.add('is-open');
+  detail.setAttribute('aria-hidden','false');
+  history.replaceState(null,'','#'+targetId);
+  requestAnimationFrame(()=>detail.scrollIntoView({behavior:'smooth',block:'start'}));
 });
 
-// Preview all available project images on hover; the full gallery remains in the detail section.
+// Preview the images belonging to each project's detail gallery on hover.
 document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const detail=document.getElementById(card.getAttribute('href').slice(1));
   const art=card.querySelector('.project-art');
   if(!detail || !art) return;
-  const sources=[...detail.querySelectorAll('.school-gallery img')]
-    .map(img=>img.getAttribute('src')).filter(Boolean);
+  const sources=[...detail.querySelectorAll('.school-gallery img')].map(img=>img.getAttribute('src')).filter(Boolean);
   if(sources.length<2) return;
-
   const gallery=document.createElement('div');
   gallery.className='project-hover-gallery';
   gallery.setAttribute('aria-hidden','true');
   sources.forEach((src,index)=>{
     const img=document.createElement('img');
-    img.src=src; img.alt=''; img.draggable=false;
+    img.src=src;img.alt='';img.draggable=false;
     if(index===0) img.classList.add('is-current');
     gallery.appendChild(img);
   });
   art.appendChild(gallery);
-
   const indicator=document.createElement('span');
   indicator.className='hover-gallery-indicator';
   indicator.textContent='01 / '+String(sources.length).padStart(2,'0');
   art.appendChild(indicator);
-
   const images=[...gallery.querySelectorAll('img')];
   let current=0,delayTimer=null,cycleTimer=null;
   const show=index=>{
@@ -77,11 +71,10 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const stop=()=>{
     if(delayTimer!==null) clearTimeout(delayTimer);
     if(cycleTimer!==null) clearInterval(cycleTimer);
-    delayTimer=null;cycleTimer=null;
-    card.classList.remove('is-previewing');show(0);
+    delayTimer=null;cycleTimer=null;card.classList.remove('is-previewing');show(0);
   };
   const start=()=>{
-    if(delayTimer!==null || cycleTimer!==null) return;
+    if(delayTimer!==null||cycleTimer!==null) return;
     delayTimer=setTimeout(()=>{
       delayTimer=null;card.classList.add('is-previewing');show(1);
       cycleTimer=setInterval(()=>show(current+1),1450);
