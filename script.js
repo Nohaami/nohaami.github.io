@@ -22,27 +22,9 @@ if('IntersectionObserver' in window){
   });
 }
 
-// Delegate card activation so every project card opens its matching detail panel.
-document.querySelector('#grid')?.addEventListener('click',event=>{
-  const card=event.target.closest('a.card[href^="#"]');
-  if(!card) return;
-  const targetId=card.getAttribute('href').slice(1);
-  const detail=document.getElementById(targetId);
-  if(!detail || !detail.classList.contains('school-detail')) return;
-  event.preventDefault();
-  document.querySelectorAll('section[aria-labelledby="projects"] > .school-detail.is-open').forEach(item=>{
-    item.classList.remove('is-open');
-    item.setAttribute('aria-hidden','true');
-  });
-  detail.classList.add('is-open');
-  detail.setAttribute('aria-hidden','false');
-  history.replaceState(null,'','#'+targetId);
-  requestAnimationFrame(()=>detail.scrollIntoView({behavior:'smooth',block:'start'}));
-});
-
 // Preview the images belonging to each project's detail gallery on hover.
-document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
-  const detail=document.getElementById(card.getAttribute('href').slice(1));
+document.querySelectorAll('#grid .card[data-project]').forEach(card=>{
+  const detail=document.getElementById(card.dataset.project);
   const art=card.querySelector('.project-art');
   if(!detail || !art) return;
   const sources=[...detail.querySelectorAll('.school-gallery img')].map(img=>img.getAttribute('src')).filter(Boolean);
