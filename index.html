@@ -393,7 +393,21 @@ section{display:grid;gap:28px}
 #grid .card .go{z-index:10!important;pointer-events:auto!important;cursor:pointer!important}
 #grid .card .in{z-index:5!important}
 .school-detail.is-open{display:grid!important;scroll-margin-top:24px}
-</style></head>
+</style>
+<style>
+/* Consistent, fully visible project image labels */
+#grid .card .project-art>span:not(.hover-gallery-indicator){
+  position:absolute!important;top:16px!important;left:16px!important;right:auto!important;bottom:auto!important;
+  display:inline-flex!important;align-items:center;max-width:calc(100% - 32px);width:max-content;
+  padding:7px 11px!important;border:1px solid rgba(242,163,58,.58)!important;border-radius:6px!important;
+  background:rgba(11,16,23,.84)!important;color:#FFD08F!important;
+  font:600 10px/1.35 var(--f-mono)!important;letter-spacing:.09em!important;text-transform:uppercase;
+  white-space:normal;overflow-wrap:anywhere;backdrop-filter:blur(7px);
+}
+#grid .card .project-art>.hover-gallery-indicator{top:58px!important;right:16px!important;left:auto!important;bottom:auto!important}
+.school-detail{scroll-margin-top:28px}
+</style>
+</head>
 <body>
 <div class="wrap">
 <div style="display:grid">
