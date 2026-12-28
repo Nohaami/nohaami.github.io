@@ -67,3 +67,36 @@ document.querySelectorAll('#grid .card[data-project]').forEach(card=>{
   card.addEventListener('focusin',start);
   card.addEventListener('focusout',event=>{if(!card.contains(event.relatedTarget)) stop();});
 });
+
+
+// Featured projects carousel: auto-advance with manual arrow and dot controls.
+(()=>{
+ const root=document.querySelector('.feature-carousel');
+ if(!root) return;
+ const slides=[...root.querySelectorAll('.feature-slide')];
+ const dots=[...root.querySelectorAll('.feature-dots button')];
+ const prev=root.querySelector('.feature-prev');
+ const next=root.querySelector('.feature-next');
+ if(slides.length<2) return;
+ let active=0,timer=null;
+ const show=index=>{
+   active=(index+slides.length)%slides.length;
+   slides.forEach((slide,i)=>{
+     const selected=i===active;
+     slide.classList.toggle('is-active',selected);
+     slide.setAttribute('aria-hidden',String(!selected));
+   });
+   dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===active)));
+ };
+ const stop=()=>{if(timer!==null){clearInterval(timer);timer=null;}};
+ const start=()=>{stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer=setInterval(()=>show(active+1),5200);};
+ prev?.addEventListener('click',()=>{show(active-1);start();});
+ next?.addEventListener('click',()=>{show(active+1);start();});
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);start();}));
+ root.addEventListener('mouseenter',stop);
+ root.addEventListener('mouseleave',start);
+ root.addEventListener('focusin',stop);
+ root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget)) start();});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ show(0);start();
+})();
