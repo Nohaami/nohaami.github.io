@@ -31,7 +31,7 @@ document.querySelectorAll('.card[href^="#"]').forEach(card=>{
   });
 });
 
-// Hover preview: after a short pause, cycle through the selected project's detail images.
+// Hover previews use CSS animations to avoid timer/pointer-event conflicts.
 document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const detail=document.getElementById(card.getAttribute('href').slice(1));
   const art=card.querySelector('.project-art');
@@ -43,11 +43,15 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const gallery=document.createElement('div');
   gallery.className='project-hover-gallery';
   gallery.setAttribute('aria-hidden','true');
+  const step=1450;
+  const total=step*sources.length;
   sources.forEach((src,index)=>{
     const img=document.createElement('img');
     img.src=src;
     img.alt='';
     img.draggable=false;
+    img.style.animationDuration=total+'ms';
+    img.style.animationDelay=(550+index*step)+'ms';
     if(index===0) img.classList.add('is-current');
     gallery.appendChild(img);
   });
@@ -57,33 +61,8 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   indicator.className='hover-gallery-indicator';
   indicator.textContent='01 / '+String(sources.length).padStart(2,'0');
   art.appendChild(indicator);
-
-  const images=[...gallery.querySelectorAll('img')];
-  let current=0, startTimer=null, cycleTimer=null;
-  const show=index=>{
-    current=(index+images.length)%images.length;
-    images.forEach((img,i)=>img.classList.toggle('is-current',i===current));
-    indicator.textContent=String(current+1).padStart(2,'0')+' / '+String(images.length).padStart(2,'0');
-  };
-  const stop=()=>{
-    if(startTimer) window.clearTimeout(startTimer);
-    if(cycleTimer) window.clearInterval(cycleTimer);
-    startTimer=null;
-    cycleTimer=null;
-    card.classList.remove('is-previewing');
-    show(0);
-  };
-  const start=()=>{
-    if(startTimer!==null || cycleTimer!==null) return;
-    startTimer=window.setTimeout(()=>{
-      startTimer=null;
-      card.classList.add('is-previewing');
-      show(1);
-      cycleTimer=window.setInterval(()=>show(current+1),1250);
-    },550);
-  };
-  card.addEventListener('pointerenter',start);
-  card.addEventListener('pointerleave',stop);
-  card.addEventListener('focusin',start);
-  card.addEventListener('focusout',stop);
+  card.addEventListener('mouseenter',()=>card.classList.add('is-previewing'));
+  card.addEventListener('mouseleave',()=>card.classList.remove('is-previewing'));
+  card.addEventListener('focusin',()=>card.classList.add('is-previewing'));
+  card.addEventListener('focusout',()=>card.classList.remove('is-previewing'));
 });
