@@ -45,11 +45,17 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   gallery.setAttribute('aria-hidden','true');
   const step=1450;
   const total=step*sources.length;
+  const animationName='projectCardSlide'+Math.random().toString(36).slice(2);
+  const visiblePct=(100/sources.length)*0.88;
+  const style=document.createElement('style');
+  style.textContent='@keyframes '+animationName+'{0%, '+visiblePct+'%{opacity:1} '+(visiblePct+2)+'%,100%{opacity:0}}';
+  document.head.appendChild(style);
   sources.forEach((src,index)=>{
     const img=document.createElement('img');
     img.src=src;
     img.alt='';
     img.draggable=false;
+    img.style.animationName=animationName;
     img.style.animationDuration=total+'ms';
     img.style.animationDelay=(550+index*step)+'ms';
     if(index===0) img.classList.add('is-current');
