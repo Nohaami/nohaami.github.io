@@ -8,39 +8,38 @@ window.addEventListener('scroll',updateProgress,{passive:true});updateProgress()
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.section').forEach(section=>{section.classList.add('reveal');observer.observe(section)});
 
-// Project image galleries: show one image at a time inside each project.
-document.querySelectorAll('.school-gallery').forEach(gallery=>{
-  gallery.classList.add('project-carousel');
-  const figures=[...gallery.querySelectorAll('figure')];
-  if(figures.length<2)return;
-  let current=0;
-  const show=(index)=>{
-    current=(index+figures.length)%figures.length;
-    figures.forEach((figure,i)=>{
-      figure.classList.toggle('is-active',i===current);
-      figure.setAttribute('aria-hidden',i===current?'false':'true');
-    });
-    const count=gallery.querySelector('.carousel-count');
-    if(count)count.textContent=(current+1)+' / '+figures.length;
-  };
-  const controls=document.createElement('div');
-  controls.className='carousel-controls';
-  controls.innerHTML='<button class="carousel-arrow" type="button" aria-label="Previous project image">← Previous</button><span class="carousel-count" aria-live="polite"></span><button class="carousel-arrow" type="button" aria-label="Next project image">Next →</button>';
-  gallery.appendChild(controls);
-  controls.querySelector('button:first-child').addEventListener('click',()=>show(current-1));
-  controls.querySelector('button:last-child').addEventListener('click',()=>show(current+1));
-  show(0);
+// Project detail galleries are opened only when their matching card is selected.
+document.querySelectorAll('.school-detail').forEach(detail=>{
+  detail.classList.remove('is-open');
+  detail.setAttribute('aria-hidden','true');
 });
 
-
-// Project-card hover previews: delayed cross-fade through every image in the detail gallery.
 document.querySelectorAll('.card[href^="#"]').forEach(card=>{
-  const target=card.getAttribute('href').slice(1);
-  const detail=document.getElementById(target);
+  const id=card.getAttribute('href').slice(1);
+  const detail=document.getElementById(id);
+  if(!detail || !detail.classList.contains('school-detail')) return;
+  card.addEventListener('click',event=>{
+    event.preventDefault();
+    document.querySelectorAll('.school-detail.is-open').forEach(open=>{
+      open.classList.remove('is-open');
+      open.setAttribute('aria-hidden','true');
+    });
+    detail.classList.add('is-open');
+    detail.setAttribute('aria-hidden','false');
+    history.replaceState(null,'','#'+id);
+    detail.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+// Hover preview: after a short pause, cycle through the selected project's detail images.
+document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
+  const detail=document.getElementById(card.getAttribute('href').slice(1));
   const art=card.querySelector('.project-art');
-  if(!detail||!art)return;
-  const sources=[...detail.querySelectorAll('img')].map(img=>img.getAttribute('src')).filter(Boolean);
-  if(sources.length<2)return;
+  if(!detail || !art) return;
+  const sources=[...detail.querySelectorAll('.school-gallery img')]
+    .map(img=>img.getAttribute('src')).filter(Boolean);
+  if(sources.length<2) return;
+
   const gallery=document.createElement('div');
   gallery.className='project-hover-gallery';
   gallery.setAttribute('aria-hidden','true');
@@ -48,38 +47,43 @@ document.querySelectorAll('.card[href^="#"]').forEach(card=>{
     const img=document.createElement('img');
     img.src=src;
     img.alt='';
-    if(index===0)img.classList.add('is-current');
+    img.draggable=false;
+    if(index===0) img.classList.add('is-current');
     gallery.appendChild(img);
   });
   art.appendChild(gallery);
+
   const indicator=document.createElement('span');
   indicator.className='hover-gallery-indicator';
   indicator.textContent='01 / '+String(sources.length).padStart(2,'0');
   art.appendChild(indicator);
+
   const images=[...gallery.querySelectorAll('img')];
-  let current=0,startTimer=null,cycleTimer=null;
+  let current=0, startTimer=null, cycleTimer=null;
   const show=index=>{
     current=(index+images.length)%images.length;
     images.forEach((img,i)=>img.classList.toggle('is-current',i===current));
     indicator.textContent=String(current+1).padStart(2,'0')+' / '+String(images.length).padStart(2,'0');
   };
   const stop=()=>{
-    window.clearTimeout(startTimer);
-    window.clearInterval(cycleTimer);
-    startTimer=cycleTimer=null;
+    if(startTimer) window.clearTimeout(startTimer);
+    if(cycleTimer) window.clearInterval(cycleTimer);
+    startTimer=null;
+    cycleTimer=null;
     card.classList.remove('is-previewing');
     show(0);
   };
   const start=()=>{
-    if(startTimer||cycleTimer)return;
+    if(startTimer!==null || cycleTimer!==null) return;
     startTimer=window.setTimeout(()=>{
+      startTimer=null;
       card.classList.add('is-previewing');
       show(1);
-      cycleTimer=window.setInterval(()=>show(current+1),1450);
-    },700);
+      cycleTimer=window.setInterval(()=>show(current+1),1250);
+    },550);
   };
-  card.addEventListener('mouseenter',start);
-  card.addEventListener('mouseleave',stop);
+  card.addEventListener('pointerenter',start);
+  card.addEventListener('pointerleave',stop);
   card.addEventListener('focusin',start);
   card.addEventListener('focusout',stop);
 });
