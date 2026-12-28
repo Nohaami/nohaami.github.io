@@ -33,15 +33,13 @@ document.querySelectorAll('.school-gallery').forEach(gallery=>{
 });
 
 
-// Project-card hover previews: after a short hover, cycle through the images
-// already displayed in that project's detail gallery. Leaving the card resets it.
-document.querySelectorAll('.grid .card[href^="#"]').forEach(card=>{
+// Project-card hover previews: delayed cross-fade through every image in the detail gallery.
+document.querySelectorAll('.card[href^="#"]').forEach(card=>{
   const target=card.getAttribute('href').slice(1);
   const detail=document.getElementById(target);
   const art=card.querySelector('.project-art');
   if(!detail||!art)return;
-  const sources=[...detail.querySelectorAll('.school-gallery img')]
-    .map(img=>img.getAttribute('src')).filter(Boolean);
+  const sources=[...detail.querySelectorAll('img')].map(img=>img.getAttribute('src')).filter(Boolean);
   if(sources.length<2)return;
   const gallery=document.createElement('div');
   gallery.className='project-hover-gallery';
@@ -50,7 +48,6 @@ document.querySelectorAll('.grid .card[href^="#"]').forEach(card=>{
     const img=document.createElement('img');
     img.src=src;
     img.alt='';
-    img.loading='lazy';
     if(index===0)img.classList.add('is-current');
     gallery.appendChild(img);
   });
@@ -73,22 +70,16 @@ document.querySelectorAll('.grid .card[href^="#"]').forEach(card=>{
     card.classList.remove('is-previewing');
     show(0);
   };
-  card.addEventListener('mouseenter',()=>{
-    window.clearTimeout(startTimer);
-    startTimer=window.setTimeout(()=>{
-      card.classList.add('is-previewing');
-      show(1);
-      cycleTimer=window.setInterval(()=>show(current+1),1450);
-    },850);
-  });
-  card.addEventListener('mouseleave',stop);
-  card.addEventListener('focus',()=>{
+  const start=()=>{
     if(startTimer||cycleTimer)return;
     startTimer=window.setTimeout(()=>{
       card.classList.add('is-previewing');
       show(1);
       cycleTimer=window.setInterval(()=>show(current+1),1450);
-    },850);
-  });
-  card.addEventListener('blur',stop);
+    },700);
+  };
+  card.addEventListener('mouseenter',start);
+  card.addEventListener('mouseleave',stop);
+  card.addEventListener('focusin',start);
+  card.addEventListener('focusout',stop);
 });
