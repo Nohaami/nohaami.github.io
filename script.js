@@ -1,20 +1,35 @@
 const nav=document.querySelector('#navlinks');
 const menu=document.querySelector('#menu');
-menu?.addEventListener('click',()=>nav.classList.toggle('open'));
+menu?.addEventListener('click',()=>nav?.classList.toggle('open'));
 nav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>nav.classList.remove('open')));
-const progress=document.querySelector('#progress');
-const updateProgress=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+'%'};
-window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
-const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
-document.querySelectorAll('.section').forEach(section=>{section.classList.add('reveal');observer.observe(section)});
 
-// Project cards: open the matching project detail and scroll to its gallery.
+const progress=document.querySelector('#progress');
+const updateProgress=()=>{
+  if(!progress) return;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?window.scrollY/max*100:0)+'%';
+};
+window.addEventListener('scroll',updateProgress,{passive:true});
+updateProgress();
+
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}
+  }),{threshold:.12});
+  document.querySelectorAll('.section').forEach(section=>{
+    section.classList.add('reveal');
+    observer.observe(section);
+  });
+}
+
+// Open the matching detail section when any project card is activated.
 document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const targetId=card.getAttribute('href').slice(1);
   const detail=document.getElementById(targetId);
   if(!detail || !detail.classList.contains('school-detail')) return;
-  const openProject=(event)=>{
-    event.preventDefault();
+
+  const openProject=event=>{
+    if(event) event.preventDefault();
     document.querySelectorAll('.school-detail.is-open').forEach(item=>{
       item.classList.remove('is-open');
       item.setAttribute('aria-hidden','true');
@@ -25,15 +40,9 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
     requestAnimationFrame(()=>detail.scrollIntoView({behavior:'smooth',block:'start'}));
   };
   card.addEventListener('click',openProject);
-  const arrow=card.querySelector('.go');
-  if(arrow){
-    arrow.style.pointerEvents='auto';
-    arrow.style.cursor='pointer';
-    arrow.addEventListener('click',event=>{event.stopPropagation();openProject(event);});
-  }
 });
 
-// Hover slideshow: switch one image at a time after a short hover delay.
+// Preview all available project images on hover; the full gallery remains in the detail section.
 document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const detail=document.getElementById(card.getAttribute('href').slice(1));
   const art=card.querySelector('.project-art');
@@ -47,9 +56,7 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   gallery.setAttribute('aria-hidden','true');
   sources.forEach((src,index)=>{
     const img=document.createElement('img');
-    img.src=src;
-    img.alt='';
-    img.draggable=false;
+    img.src=src; img.alt=''; img.draggable=false;
     if(index===0) img.classList.add('is-current');
     gallery.appendChild(img);
   });
@@ -61,7 +68,7 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   art.appendChild(indicator);
 
   const images=[...gallery.querySelectorAll('img')];
-  let current=0, delayTimer=null, cycleTimer=null;
+  let current=0,delayTimer=null,cycleTimer=null;
   const show=index=>{
     current=(index+images.length)%images.length;
     images.forEach((img,i)=>img.classList.toggle('is-current',i===current));
@@ -70,23 +77,18 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   const stop=()=>{
     if(delayTimer!==null) clearTimeout(delayTimer);
     if(cycleTimer!==null) clearInterval(cycleTimer);
-    delayTimer=null; cycleTimer=null;
-    card.classList.remove('is-previewing');
-    show(0);
+    delayTimer=null;cycleTimer=null;
+    card.classList.remove('is-previewing');show(0);
   };
   const start=()=>{
     if(delayTimer!==null || cycleTimer!==null) return;
     delayTimer=setTimeout(()=>{
-      delayTimer=null;
-      card.classList.add('is-previewing');
-      show(1);
+      delayTimer=null;card.classList.add('is-previewing');show(1);
       cycleTimer=setInterval(()=>show(current+1),1450);
     },550);
   };
   card.addEventListener('mouseenter',start);
   card.addEventListener('mouseleave',stop);
   card.addEventListener('focusin',start);
-  card.addEventListener('focusout',event=>{
-    if(!card.contains(event.relatedTarget)) stop();
-  });
+  card.addEventListener('focusout',event=>{if(!card.contains(event.relatedTarget)) stop();});
 });
