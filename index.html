@@ -368,6 +368,10 @@ section{display:grid;gap:28px}
 #grid .card>.in{position:relative!important;z-index:3!important;align-self:end!important}
 #grid .card>.go{z-index:4!important}
 #grid .card>.project-art>.hover-gallery-indicator{z-index:5!important;position:absolute!important}
+
+/* Keep detailed project galleries out of the main portfolio flow until a project is opened. */
+#grid~.school-detail{display:none!important}
+#grid~.school-detail.is-open{display:grid!important}
 </style></head>
 <body>
 <div class="wrap">
