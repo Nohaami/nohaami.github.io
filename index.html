@@ -407,6 +407,12 @@ section{display:grid;gap:28px}
 #grid .card .project-art>.hover-gallery-indicator{top:58px!important;right:16px!important;left:auto!important;bottom:auto!important}
 .school-detail{scroll-margin-top:28px}
 </style>
+
+<style id="project-detail-visibility-fix">
+/* Project detail sections are children of the Projects section, not siblings of #grid. */
+section[aria-labelledby="projects"] > .school-detail{display:none!important;}
+section[aria-labelledby="projects"] > .school-detail.is-open{display:grid!important;scroll-margin-top:28px;}
+</style>
 </head>
 <body>
 <div class="wrap">
