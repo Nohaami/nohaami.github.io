@@ -10,6 +10,7 @@ document.querySelectorAll('.section').forEach(section=>{section.classList.add('r
 
 // Project image galleries: show one image at a time inside each project.
 document.querySelectorAll('.school-gallery').forEach(gallery=>{
+  gallery.classList.add('project-carousel');
   const figures=[...gallery.querySelectorAll('figure')];
   if(figures.length<2)return;
   let current=0;
@@ -29,33 +30,4 @@ document.querySelectorAll('.school-gallery').forEach(gallery=>{
   controls.querySelector('button:first-child').addEventListener('click',()=>show(current-1));
   controls.querySelector('button:last-child').addEventListener('click',()=>show(current+1));
   show(0);
-});
-
-// On the project overview, keep one cover image visible and cycle the
-// remaining project images only while the visitor hovers over that card.
-document.querySelectorAll('.card[href^="#"]').forEach(card=>{
-  const target=document.querySelector(card.getAttribute('href'));
-  const images=target?[...target.querySelectorAll('.school-gallery figure img')].map(img=>img.getAttribute('src')):[];
-  const cover=card.querySelector('.project-art img');
-  if(!cover||images.length<2)return;
-  let timer=null,index=0;
-  card.addEventListener('pointerenter',()=>{
-    index=0;
-    timer=window.setInterval(()=>{
-      index=(index+1)%images.length;
-      cover.src=images[index];
-    },1250);
-  });
-  const reset=()=>{
-    if(timer)window.clearInterval(timer);
-    timer=null;index=0;cover.src=images[0];
-  };
-  card.addEventListener('pointerleave',reset);
-  card.addEventListener('focus',()=>{
-    if(timer)return;
-    timer=window.setInterval(()=>{
-      index=(index+1)%images.length;cover.src=images[index];
-    },1250);
-  });
-  card.addEventListener('blur',reset);
 });
