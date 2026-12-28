@@ -427,7 +427,7 @@ section{display:grid;gap:28px}
 <script>
 (function(){
 var btns=[].slice.call(document.querySelectorAll('.filters button')),cards=[].slice.call(document.querySelectorAll('#grid .card'));
-btns.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');btns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cards.forEach(function(c){c.hidden=!(f==='all'||c.getAttribute('data-c')===f);});});});
+btns.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');btns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});cards.forEach(function(c){c.hidden=!(f==='all'||c.getAttribute('data-c')===f);});[].slice.call(document.querySelectorAll('#grid .project-group-label')).forEach(function(g){g.hidden=!(f==='all'||g.getAttribute('data-group')===f);});});});
 var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
 function show(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});}
 tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t);});t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();show(n);n.focus();}});});
