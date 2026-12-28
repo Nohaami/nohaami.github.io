@@ -373,24 +373,22 @@ section{display:grid;gap:28px}
 #grid~.school-detail{display:none!important}
 #grid~.school-detail.is-open{display:grid!important}
 
-/* Reliable hover slideshow: CSS drives the transitions, independent of pointer timers. */
-@keyframes projectCardSlide {
-  0%, 3% { opacity: 1; }
-  22%, 100% { opacity: 0; }
+
+/* Deterministic hover slideshow; no competing CSS keyframe opacity rules. */
+#grid .card .project-art .project-hover-gallery{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  overflow:hidden!important;pointer-events:none!important;
 }
-#grid .card .project-art .project-hover-gallery{z-index:2!important;pointer-events:none!important}
 #grid .card .project-art .project-hover-gallery img{
-  opacity:0;
-  animation-name:projectCardSlide;
-  animation-timing-function:linear;
-  animation-iteration-count:infinite;
-  animation-play-state:paused;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;object-fit:cover!important;
+  opacity:0!important;transition:opacity .55s ease!important;display:block!important;
+  animation:none!important;transform:none!important;
 }
-#grid .card:hover .project-art .project-hover-gallery img,
-#grid .card:focus-visible .project-art .project-hover-gallery img{
-  animation-play-state:running;
-}
-#grid .card .project-art .project-hover-gallery img.is-current{opacity:1}
+#grid .card .project-art .project-hover-gallery img.is-current{opacity:1!important}
+#grid .card .go{z-index:10!important;pointer-events:auto!important;cursor:pointer!important}
+#grid .card .in{z-index:5!important}
+.school-detail.is-open{display:grid!important;scroll-margin-top:24px}
 </style></head>
 <body>
 <div class="wrap">
@@ -486,5 +484,5 @@ function show(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-sele
 tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t);});t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();show(n);n.focus();}});});
 })();
 </script>
-<script src="script.js?v=local-agent-hover-repair-20261228e"></script>
+<script src="script.js?v=project-navigation-slideshow-fix-20261228f"></script>
 </body></html>
