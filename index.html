@@ -433,4 +433,5 @@ function show(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-sele
 tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t);});t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();show(n);n.focus();}});});
 })();
 </script>
+<script src="script.js"></script>
 </body></html>
