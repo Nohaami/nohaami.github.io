@@ -289,6 +289,24 @@ section{display:grid;gap:28px}
 .feature-caption small{font:10px 'JetBrains Mono',monospace;color:#FFD08F;letter-spacing:.12em}
 .feature-caption b{font:700 30px 'Big Shoulders Display',sans-serif;text-transform:uppercase}
 .feature-caption span{font-size:13px;color:#D3DEEC}
+/* Featured project carousel */
+.feature-carousel{overflow:hidden;position:relative;min-height:390px;background:#0B1017}
+.feature-carousel .feature-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility .65s ease}
+.feature-carousel .feature-slide.is-active{opacity:1;visibility:visible}
+.feature-carousel .feature-slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;z-index:0;transition:transform 5.8s ease}
+.feature-carousel .feature-slide.is-active>img{transform:scale(1.045)}
+.feature-carousel .feature-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,8,13,.96) 0%,rgba(5,8,13,.48) 45%,rgba(5,8,13,.05) 100%);z-index:1;pointer-events:none}
+.feature-carousel .feature-caption{left:24px;right:24px;bottom:66px;z-index:2}
+.feature-carousel .feature-caption b{font-size:clamp(27px,3.2vw,42px);max-width:16ch}
+.feature-controls{position:absolute;z-index:4;bottom:18px;right:20px;display:flex;align-items:center;gap:10px}
+.feature-controls>button{width:34px;height:34px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(5,8,13,.55);color:#fff;cursor:pointer;font-size:17px;display:grid;place-items:center}
+.feature-controls>button:hover{border-color:var(--live);color:var(--live)}
+.feature-dots{display:flex;align-items:center;gap:6px}
+.feature-dots button{width:18px;height:4px;padding:0;border:0;border-radius:5px;background:rgba(255,255,255,.4);cursor:pointer}
+.feature-dots button[aria-current="true"]{width:28px;background:var(--live)}
+@media(max-width:899px){.feature-carousel{min-height:360px}}
+@media(prefers-reduced-motion:reduce){.feature-carousel .feature-slide,.feature-carousel .feature-slide>img{transition:none}}
+
 .project-art{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#18283b,#0b1017)}
 .project-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,8,13,.2),transparent 70%);pointer-events:none}
 .mock-window{width:82%;background:#edf0f3;color:#17202b;border-radius:8px;overflow:hidden;box-shadow:0 20px 45px #05080d;font:10px Inter,sans-serif}
@@ -425,8 +443,14 @@ section[aria-labelledby="projects"] > .school-detail.is-open{display:grid!import
 <div class="codes"><span>ARCHITECTURE</span><span>REVIT API</span><span>BIM</span><span>GENERATIVE AI</span><span>AUTOMATION</span></div>
 <div class="cta"><a class="pri" href="#projects">↓ Explore projects</a><a href="mailto:Nohaamin19@gmail.com">Email me</a><a href="https://www.linkedin.com/in/noha-amin/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
 </div>
-<figure class="show" style="margin:0" aria-label="Featured technical work">
-<div class="feature-art"><div class="feature-window"><div class="feature-top">ARCHIUS.AI　 /　 REVIT PRODUCTIVITY SUITE</div><div class="feature-ribbon"><span>MODEL</span><span>VIEWS</span><span>SHEETS</span><span>AI ASSISTANT</span></div><div class="feature-main"><div class="feature-side">PROJECT BROWSER<br><br>Levels<br>Floor Plans<br>Schedules<br>Sheets</div><div class="feature-canvas"><div class="wireframe"></div><div class="feature-tag">BIM × AI</div></div></div></div><div class="feature-caption"><small>FEATURED DEVELOPMENT</small><b>AI-powered Revit workflows</b><span>Automation · Knowledge retrieval · Model productivity</span></div></div>
+<figure class="show feature-carousel" style="margin:0" aria-label="Featured projects carousel">
+<div class="feature-slide is-active"><img src="assets/ai-assistant-revit-mode.webp" alt="AI assistant integrated with Revit"><div class="feature-caption"><small>FEATURED DEVELOPMENT · 01 / 06</small><b>AI-Powered Revit Workflows</b><span>Automation · Knowledge retrieval · Model productivity</span></div></div>
+<div class="feature-slide"><img src="Miami.png" alt="Miami Apartment interior design"><div class="feature-caption"><small>INTERIOR DESIGN · 02 / 06</small><b>Miami Apartment</b><span>Warm modern classic · Residential interior design</span></div></div>
+<div class="feature-slide"><img src="assets/Camp%201.png" alt="Desert Waterfront Eco-Camp architectural visualization"><div class="feature-caption"><small>ARCHITECTURE · 03 / 06</small><b>Desert Waterfront Eco-Camp</b><span>Concept design · Landscape integration</span></div></div>
+<div class="feature-slide"><img src="assets/culture-center-main.webp" alt="Culture Center architectural visualization"><div class="feature-caption"><small>ARCHITECTURE · 04 / 06</small><b>Culture Center</b><span>Cultural destination · Courtyard-led concept</span></div></div>
+<div class="feature-slide"><img src="assets/interior-living.webp" alt="Residential interior living room visualization"><div class="feature-caption"><small>INTERIOR DESIGN · 05 / 06</small><b>Residential Interior Design</b><span>Spatial composition · Material palette · Lighting</span></div></div>
+<div class="feature-slide"><img src="assets/Hospital1.png" alt="General Hospital architectural exterior"><div class="feature-caption"><small>HEALTHCARE · 06 / 06</small><b>General Hospital</b><span>Healthcare architecture · Façade articulation</span></div></div>
+<div class="feature-controls"><button type="button" class="feature-prev" aria-label="Previous featured project">←</button><div class="feature-dots" role="group" aria-label="Choose featured project"><button type="button" aria-label="Show project 1" aria-current="true"></button><button type="button" aria-label="Show project 2" aria-current="false"></button><button type="button" aria-label="Show project 3" aria-current="false"></button><button type="button" aria-label="Show project 4" aria-current="false"></button><button type="button" aria-label="Show project 5" aria-current="false"></button><button type="button" aria-label="Show project 6" aria-current="false"></button></div><button type="button" class="feature-next" aria-label="Next featured project">→</button></div>
 </figure>
 </header>
 <div class="stats2">
