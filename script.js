@@ -29,7 +29,7 @@ document.querySelectorAll('#grid .card[href^="#"]').forEach(card=>{
   if(arrow){
     arrow.style.pointerEvents='auto';
     arrow.style.cursor='pointer';
-    arrow.addEventListener('click',openProject);
+    arrow.addEventListener('click',event=>{event.stopPropagation();openProject(event);});
   }
 });
 
