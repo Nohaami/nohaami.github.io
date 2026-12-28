@@ -380,7 +380,7 @@ section{display:grid;gap:28px}
 }
 #grid .card .project-art .project-hover-gallery{z-index:2!important;pointer-events:none!important}
 #grid .card .project-art .project-hover-gallery img{
-  opacity:0!important;
+  opacity:0;
   animation-name:projectCardSlide;
   animation-timing-function:linear;
   animation-iteration-count:infinite;
@@ -390,7 +390,7 @@ section{display:grid;gap:28px}
 #grid .card:focus-visible .project-art .project-hover-gallery img{
   animation-play-state:running;
 }
-#grid .card .project-art .project-hover-gallery img.is-current{opacity:1!important}
+#grid .card .project-art .project-hover-gallery img.is-current{opacity:1}
 </style></head>
 <body>
 <div class="wrap">
@@ -486,5 +486,5 @@ function show(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-sele
 tabs.forEach(function(t,i){t.addEventListener('click',function(){show(t);});t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();show(n);n.focus();}});});
 })();
 </script>
-<script src="script.js?v=local-agent-hover-repair-20261228d"></script>
+<script src="script.js?v=local-agent-hover-repair-20261228e"></script>
 </body></html>
